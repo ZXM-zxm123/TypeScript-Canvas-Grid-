@@ -3,12 +3,22 @@ import { GAME_CONFIG } from './constants.js';
 
 export class Renderer {
   constructor(canvas) {
+    console.log('Renderer constructor called with canvas:', canvas);
+    
     this._canvas = canvas;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) {
-      throw new Error('Unable to get 2D rendering context');
+    
+    try {
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        throw new Error('Unable to get 2D rendering context');
+      }
+      this._ctx = ctx;
+      console.log('2D context obtained successfully');
+    } catch (error) {
+      console.error('Error getting canvas context:', error);
+      throw error;
     }
-    this._ctx = ctx;
+    
     this._cellSize = GAME_CONFIG.cellSize;
     this._hoveredCell = null;
     this._theme = {
@@ -28,9 +38,12 @@ export class Renderer {
       cellBorderDark: '#808080',
       textColors: ['#0000ff', '#008000', '#ff0000', '#000080', '#800000', '#008080', '#000000', '#808080']
     };
+    
+    console.log('Renderer initialized successfully');
   }
 
   setTheme(theme) {
+    console.log('Setting theme:', theme.name);
     this._theme = theme;
   }
 
@@ -39,8 +52,19 @@ export class Renderer {
   }
 
   resize(board) {
-    this._canvas.width = board.width * this._cellSize;
-    this._canvas.height = board.height * this._cellSize;
+    console.log('Resizing renderer for board:', board.width, 'x', board.height);
+    console.log('Cell size:', this._cellSize);
+    
+    const width = board.width * this._cellSize;
+    const height = board.height * this._cellSize;
+    
+    console.log('Canvas dimensions:', width, 'x', height);
+    
+    this._canvas.width = width;
+    this._canvas.height = height;
+    
+    console.log('Canvas resized successfully');
+    console.log('Canvas actual width:', this._canvas.width, 'height:', this._canvas.height);
   }
 
   getCellFromPosition(x, y) {
@@ -58,13 +82,31 @@ export class Renderer {
   }
 
   render(board) {
-    this._ctx.clearRect(0, 0, this._canvas.width, this._canvas.height);
+    console.log('Rendering board...');
     
-    const cells = board.getCells();
-    for (let row = 0; row < cells.length; row++) {
-      for (let col = 0; col < cells[row].length; col++) {
-        this.drawCell(cells[row][col]);
+    try {
+      if (!this._ctx) {
+        console.error('Canvas context is null, cannot render');
+        return;
       }
+      
+      this._ctx.clearRect(0, 0, this._canvas.width, this._canvas.height);
+      
+      const cells = board.getCells();
+      console.log('Board cells:', cells.length, 'rows,', cells[0]?.length || 0, 'columns');
+      
+      let renderedCount = 0;
+      for (let row = 0; row < cells.length; row++) {
+        for (let col = 0; col < cells[row].length; col++) {
+          this.drawCell(cells[row][col]);
+          renderedCount++;
+        }
+      }
+      
+      console.log('Total cells rendered:', renderedCount);
+      console.log('Rendering complete!');
+    } catch (error) {
+      console.error('Error during rendering:', error);
     }
   }
 
